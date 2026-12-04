@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reloj Solar & Calendario Sin Bisiestos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hook { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 22px; }
+    .hook strong { color: var(--text); }
+    .clock-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 16px;
+      margin-bottom: 18px;
+    }
+    .city { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .time { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+    .elastic-info { font-size: 12px; color: var(--accent); margin-top: 6px; }
+    .date-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .date-main { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .date-sub { font-size: 13px; color: var(--muted); }
+    .toggle-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-btn.active { border-color: var(--accent-2); background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+    .pitch-box { margin-top: 14px; font-size: 13px; color: var(--muted); line-height: 1.5; min-height: 40px; }
+    .curiosity { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .curiosity span { color: var(--accent-2); font-weight: 600; }
+    .footer-link { display: inline-block; margin-top: 18px; font-size: 12px; color: var(--muted); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="badge">FASE 1 · ADIÓS BISIESTOS</div>
+    <p class="hook">¿Sabías que puedes vivir sin años bisiestos hoy?<br><strong>Solo ocupas usar este reloj.</strong></p>
+
+    <div class="clock-box">
+      <div class="city" id="cityLabel">Hora Local</div>
+      <div class="time" id="clockDisplay">00:00:00</div>
+      <div class="elastic-info" id="elasticDelta">Ajuste elástico: +0.0s (máx. ±90s)</div>
+    </div>
+
+    <div class="date-box">
+      <div class="date-main" id="dateMain">—</div>
+      <div class="date-sub" id="dateSub">Año fijo de 365 días · Sin 29 de febrero</div>
+    </div>
+
+    <button class="toggle-btn" id="modeBtn">Febrero con 30 días</button>
+
+<button class="toggle-btn" id="shareBtn" style="margin-top: 10px; border-color: #334155; background: rgba(255,255,255,0.04); font-size: 13px;">
+  📋 Compartir mi fecha sin bisiestos
+</button>
+
+    <p class="pitch-box" id="pitchText">Estás viendo el calendario civil normal de 365 días (sin días bisiestos).</p>
+
+    <div class="curiosity" id="curiosityText"></div>
+
+    <a class="footer-link" href="https://kautrs.github.io/calendario-heliocentrico" target="_blank" rel="noopener">
+      Explorar versión astronómica completa →
+    </a>
+  </div>
+
+
+  <script>
+    let uniform30Mode = false;
+
+    const MONTHS_CIVIL = [
+      { name: "enero", days: 31 },
+      { name: "febrero", days: 28 },
+      { name: "marzo", days: 31 },
+      { name: "abril", days: 30 },
+      { name: "mayo", days: 31 },
+      { name: "junio", days: 30 },
+      { name: "julio", days: 31 },
+      { name: "agosto", days: 31 },
+      { name: "septiembre", days: 30 },
+      { name: "octubre", days: 31 },
+      { name: "noviembre", days: 30 },
+      { name: "diciembre", days: 31 }
+    ];
+
+    const MONTHS_UNIFORM = [
+      { name: "enero", days: 30 },
+      { name: "febrero", days: 30 },
+      { name: "marzo", days: 31 },
+      { name: "abril", days: 30 },
+      { name: "mayo", days: 31 },
+      { name: "junio", days: 30 },
+      { name: "julio", days: 31 },
+      { name: "agosto", days: 30 },
+      { name: "septiembre", days: 30 },
+      { name: "octubre", days: 31 },
+      { name: "noviembre", days: 30 },
+      { name: "diciembre", days: 31 }
+    ];
+
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const city = tz.split("/").pop().replace(/_/g, " ");
+      document.getElementById("cityLabel").textContent = "Hora Local · " + city;
+    } catch (e) {}
+
+      function getDayOfYear365(now) {
+      const m = now.getMonth();
+      const d = now.getDate();
+      const cum = new Array(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334);
+      if (m === 1 && d === 29) return 60;
+      return cum[m] + d;
+    }
+
+
+    function formatFromDoy(doy, year, monthsArr) {
+      let rem = doy - 1;
+      let m = 0;
+      while (m < 11 && rem >= monthsArr[m].days) {
+        rem -= monthsArr[m].days;
+        m++;
+      }
+      return { day: rem + 1, month: monthsArr[m].name, year };
+    }
+
+    function getNoLeapSince1582(now) {
+      const epoch1582 = Date.UTC(1582, 9, 15);
+      const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const elapsedDays = Math.floor((todayUTC - epoch1582) / 86400000);
+      let rem = elapsedDays - 77;
+      let year = 1583 + Math.floor(rem / 365);
+      let doy = (rem % 365) + 1;
+      return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
+    }
+
+    function update() {
+            const now = new Date();
+      const dayFraction = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000) / 86400;
+      const doy = getDayOfYear365(now) + dayFraction;
+
+
+      const B = (2 * Math.PI * (doy - 81)) / 365;
+      const eotMinutes = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+      const elasticOffsetSec = Math.max(-90, Math.min(90, eotMinutes * 5.4));
+
+      const adjustedTime = new Date(now.getTime() + elasticOffsetSec * 1000);
+      const hh = String(adjustedTime.getHours()).padStart(2, "0");
+      const mm = String(adjustedTime.getMinutes()).padStart(2, "0");
+      const ss = String(adjustedTime.getSeconds()).padStart(2, "0");
+
+      document.getElementById("clockDisplay").textContent = `${hh}:${mm}:${ss}`;
+      const sign = elasticOffsetSec >= 0 ? "+" : "";
+      document.getElementById("elasticDelta").textContent =
+        `Segundos elásticos activos: ${sign}${elasticOffsetSec.toFixed(1)}s (límite ±1:30 min)`;
+
+      const monthsArr = uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL;
+            const current = formatFromDoy(Math.floor(doy), now.getFullYear(), monthsArr);
+
+      document.getElementById("dateMain").textContent =
+        `${current.day} de ${current.month} de ${current.year}`;
+
+      const historic = getNoLeapSince1582(now);
+      document.getElementById("curiosityText").innerHTML =
+        `<span>Dato histórico:</span> Si el Papa Gregorio XIII hubiera quitado los bisiestos desde el día uno (15 oct 1582), hoy sería <strong>${historic.day} de ${historic.month} de ${historic.year}</strong>.`;
+    }
+
+   
+
+
+
+    const btn = document.getElementById("modeBtn");
+    btn.addEventListener("click", () => {
+      uniform30Mode = !uniform30Mode;
+      if (uniform30Mode) {
+        btn.classList.add("active");
+        btn.textContent = "✓ Febrero con 30 días (Activo)";
+        document.getElementById("dateSub").textContent =
+          "Enero (30), Febrero (30) y Agosto (30) · 365 días";
+        document.getElementById("pitchText").textContent =
+          "¿Te incomoda febrero? Mira qué bonito se ve si siempre tuviera 30 días como los demás. Sí funciona.";
+      } else {
+        btn.classList.remove("active");
+        btn.textContent = "Febrero con 30 días";
+        document.getElementById("dateSub").textContent =
+          "Año fijo de 365 días · Sin 29 de febrero";
+        document.getElementById("pitchText").textContent =
+          "Estás viendo el calendario civil normal de 365 días (sin días bisiestos).";
+      }
+      update();
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const dateTxt = document.getElementById("dateMain").textContent;
+      const timeTxt = document.getElementById("clockDisplay").textContent;
+      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: ${window.location.href}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: "Año Perpetuo 365", text: shareMsg }); } catch (e) {}
+      } else {
+        await navigator.clipboard.writeText(shareMsg);
+        const sBtn = document.getElementById("shareBtn");
+        sBtn.textContent = "✓ Copiado al portapapeles";
+        setTimeout(() => { sBtn.textContent = "📋 Compartir mi fecha sin bisiestos"; }, 2500);
+      }
+    });
+
+    update();
+    setInterval(update, 250);
+
+
+  </script>
+</body>
+</html>
