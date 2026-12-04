@@ -1,4 +1,5 @@
 {
+  "id": "/anno-perpetuo/",
   "name": "Anno Perpetuo · Reloj Sin Bisiestos",
   "short_name": "Anno Perpetuo",
   "description": "Reloj fluido con efemérides J2000.0 y calendario perpetuo de 365 días sin años bisiestos.",
@@ -9,14 +10,10 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "https://github.io",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "https://github.io",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%2338bdf8' stroke-width='24'/%3E%3Ctext x='256' y='285' font-family='sans-serif' font-size='130' font-weight='bold' fill='%23f8fafc' text-anchor='middle'%3E365%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
