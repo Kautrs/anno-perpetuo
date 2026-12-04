@@ -82,7 +82,7 @@
     .pitch-box { margin-top: 14px; font-size: 13px; color: var(--muted); line-height: 1.5; min-height: 40px; }
     .curiosity { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
     .curiosity span { color: var(--accent-2); font-weight: 600; }
-    .footer-link { display: inline-block; margin-top: 18px; font-size: 12px; color: var(--muted); text-decoration: none; }
+    .footer-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--muted); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -102,25 +102,44 @@
     </div>
 
     <button class="toggle-btn" id="modeBtn">Febrero con 30 días</button>
-
-<button class="toggle-btn" id="shareBtn" style="margin-top: 10px; border-color: #334155; background: rgba(255,255,255,0.04); font-size: 13px;">
-  📋 Compartir mi fecha sin bisiestos
-</button>
+    <button class="toggle-btn" id="shareBtn" style="margin-top: 10px; border-color: #334155; background: rgba(255,255,255,0.04); font-size: 13px;">
+      📋 Compartir mi fecha sin bisiestos
+    </button>
 
     <p class="pitch-box" id="pitchText">Estás viendo el calendario civil normal de 365 días (sin días bisiestos).</p>
 
+
+
+
+
     <div class="curiosity" id="curiosityText"></div>
 
-    <a class="footer-link" href="https://kautrs.github.io/calendario-heliocentrico" target="_blank" rel="noopener">
+    <div style="margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; font-size: 11.5px; color: #94a3b8; line-height: 1.45;">
+      <label for="tolSelect"><strong>Tolerancia climática máxima:</strong> </label>
+      <select id="tolSelect" style="background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; margin-left: 4px;">
+        <option value="3">3 días (Estricto)</option>
+        <option value="5" selected>5 días (Estándar)</option>
+        <option value="7">7 días (1 semana)</option>
+      </select>
+      <p id="viabilityMsg" style="margin-top: 8px; color: #cbd5e1;"></p>
+      <p style="margin-top: 6px; font-size: 10.5px; color: #64748b;">
+        Efemérides J2000.0 (Meeus/NOAA) · Arquitectura Float64 (libre de Y2K38).
+      </p>
+    </div>
+
+    <a class="footer-link" href="https://kautrs.github.io/calendario-heliocentrico/" target="_blank" rel="noopener">
       Explorar versión astronómica completa →
     </a>
   </div>
 
 
+
+
+
   <script>
     let uniform30Mode = false;
 
-    const MONTHS_CIVIL = [
+    const MONTHS_CIVIL = new Array(
       { name: "enero", days: 31 },
       { name: "febrero", days: 28 },
       { name: "marzo", days: 31 },
@@ -133,9 +152,9 @@
       { name: "octubre", days: 31 },
       { name: "noviembre", days: 30 },
       { name: "diciembre", days: 31 }
-    ];
+    );
 
-    const MONTHS_UNIFORM = [
+    const MONTHS_UNIFORM = new Array(
       { name: "enero", days: 30 },
       { name: "febrero", days: 30 },
       { name: "marzo", days: 31 },
@@ -148,7 +167,7 @@
       { name: "octubre", days: 31 },
       { name: "noviembre", days: 30 },
       { name: "diciembre", days: 31 }
-    ];
+    );
 
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -156,14 +175,20 @@
       document.getElementById("cityLabel").textContent = "Hora Local · " + city;
     } catch (e) {}
 
-      function getDayOfYear365(now) {
-      const m = now.getMonth();
-      const d = now.getDate();
-      const cum = new Array(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334);
-      if (m === 1 && d === 29) return 60;
-      return cum[m] + d;
-    }
+    function getPerpetual365State(now) {
+      const anchorUTC = Date.UTC(2026, 0, 1, 0, 0, 0, 0);
+      const localAsUTC = Date.UTC(
+        now.getFullYear(), now.getMonth(), now.getDate(),
+        now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds()
+      );
+      const elapsedDaysExact = (localAsUTC - anchorUTC) / 86400000;
+      const totalDays = Math.floor(elapsedDaysExact);
+      const dayFraction = elapsedDaysExact - totalDays;
 
+      const year = 2026 + Math.floor(totalDays / 365);
+      const doy = (((totalDays % 365) + 365) % 365) + 1 + dayFraction;
+      return { year, doy };
+    }
 
     function formatFromDoy(doy, year, monthsArr) {
       let rem = doy - 1;
@@ -185,14 +210,34 @@
       return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
     }
 
+    function getExactEquationOfTimeMinutes(now) {
+      const jd = (now.getTime() / 86400000) + 2440587.5;
+      const T = (jd - 2451545.0) / 36525.0;
+      const rad = Math.PI / 180;
+      const L0 = (280.46646 + T * (36000.76983 + 0.0003032 * T)) % 360;
+      const M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) % 360;
+      const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+      const omega = 125.04 - 1934.136 * T;
+      const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - 0.001813 * T))) / 60) / 60;
+      const eps = eps0 + 0.00256 * Math.cos(omega * rad);
+      const y = Math.pow(Math.tan((eps / 2) * rad), 2);
+      const L0r = L0 * rad;
+      const Mr = M * rad;
+      const eotRad =
+        y * Math.sin(2 * L0r) -
+        2 * e * Math.sin(Mr) +
+        4 * e * y * Math.sin(Mr) * Math.cos(2 * L0r) -
+        0.5 * y * y * Math.sin(4 * L0r) -
+        1.25 * e * e * Math.sin(2 * Mr);
+      return (eotRad * 180 / Math.PI) * 4;
+    }
+
     function update() {
-            const now = new Date();
-      const dayFraction = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000) / 86400;
-      const doy = getDayOfYear365(now) + dayFraction;
+      const now = new Date();
+      const state = getPerpetual365State(now);
+      const doy = state.doy;
 
-
-      const B = (2 * Math.PI * (doy - 81)) / 365;
-      const eotMinutes = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+      const eotMinutes = getExactEquationOfTimeMinutes(now);
       const elasticOffsetSec = Math.max(-90, Math.min(90, eotMinutes * 5.4));
 
       const adjustedTime = new Date(now.getTime() + elasticOffsetSec * 1000);
@@ -206,7 +251,7 @@
         `Segundos elásticos activos: ${sign}${elasticOffsetSec.toFixed(1)}s (límite ±1:30 min)`;
 
       const monthsArr = uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL;
-            const current = formatFromDoy(Math.floor(doy), now.getFullYear(), monthsArr);
+      const current = formatFromDoy(Math.floor(doy), state.year, monthsArr);
 
       document.getElementById("dateMain").textContent =
         `${current.day} de ${current.month} de ${current.year}`;
@@ -215,10 +260,6 @@
       document.getElementById("curiosityText").innerHTML =
         `<span>Dato histórico:</span> Si el Papa Gregorio XIII hubiera quitado los bisiestos desde el día uno (15 oct 1582), hoy sería <strong>${historic.day} de ${historic.month} de ${historic.year}</strong>.`;
     }
-
-   
-
-
 
     const btn = document.getElementById("modeBtn");
     btn.addEventListener("click", () => {
@@ -238,13 +279,18 @@
         document.getElementById("pitchText").textContent =
           "Estás viendo el calendario civil normal de 365 días (sin días bisiestos).";
       }
+
+
+
+
+
       update();
     });
 
-    document.getElementById("shareBtn").addEventListener("click", async () => {
+        document.getElementById("shareBtn").addEventListener("click", async () => {
       const dateTxt = document.getElementById("dateMain").textContent;
       const timeTxt = document.getElementById("clockDisplay").textContent;
-      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: ${window.location.href}`;
+      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: `;
       if (navigator.share) {
         try { await navigator.share({ title: "Año Perpetuo 365", text: shareMsg }); } catch (e) {}
       } else {
@@ -255,10 +301,23 @@
       }
     });
 
+    function updateViabilityNotice() {
+      const maxDriftDays = Number(document.getElementById("tolSelect").value);
+      const annualDrift = 0.24219;
+      const validYears = Math.floor(maxDriftDays / annualDrift);
+      const limitYear = 2026 + validYears;
+
+      const msgEl = document.getElementById("viabilityMsg");
+      msgEl.innerHTML =
+        `Este sistema funciona viablemente hasta el año <strong>${limitYear}</strong> (margen de ${maxDriftDays} días). ` +
+        `Después de <strong>${limitYear}</strong>, cambiar al <strong>sistema astronómico definitivo (v3.0)</strong>.`;
+    }
+
+    document.getElementById("tolSelect").addEventListener("change", updateViabilityNotice);
+    updateViabilityNotice();
+
     update();
     setInterval(update, 250);
-
-
   </script>
 </body>
 </html>
