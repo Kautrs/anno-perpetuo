@@ -114,9 +114,49 @@
 
     <div class="curiosity" id="curiosityText"></div>
 
+
+
+    <details style="margin-top: 10px; font-size: 12px; color: #94a3b8; cursor: pointer; text-align: left; background: rgba(15, 23, 42, 0.45); padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;">
+      <summary style="color: #38bdf8; font-weight: 600; outline: none;">
+        ▸ ¿Y si los hubieran quitado desde el Concilio de Nicea (325 d.C.)?
+      </summary>
+      <p id="nicaeaText" style="margin-top: 8px; line-height: 1.5; color: #cbd5e1; cursor: default;"></p>
+
+      <div style="margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; cursor: default;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">☀ HORA SOLAR REAL (MODELO ETERNO)</span>
+          <button id="gpsBtn" type="button" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid #38bdf8; border-radius: 6px; padding: 2px 7px; font-size: 10.5px; cursor: pointer;">
+            📍 GPS exacto
+          </button>
+        </div>
+        <div id="solarTrueClock" style="font-size: 22px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums;">--:--:--</div>
+        <div id="solarPosInfo" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">Calculando longitud geográfica...</div>
+
+        <div id="solarPosInfo" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">Calculando longitud geográfica...</div>
+        <p style="margin-top: 8px; font-size: 11px; color: #fde68a; line-height: 1.4;">
+          Si tomaras este reloj ahora mismo junto con la órbita completa, podrías olvidarte de los años bisiestos y de las reformas de calendario para siempre.
+        </p>
+
+      </div>
+    </details>
+
+
+
+
+
+
+
     <div style="margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; font-size: 11.5px; color: #94a3b8; line-height: 1.45;">
       <label for="tolSelect"><strong>Tolerancia climática máxima:</strong> </label>
+
       <select id="tolSelect" style="background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; margin-left: 4px;">
+        <option value="3" selected>3 días (Estricto · Estándar)</option>
+        <option value="5">5 días (Moderado)</option>
+        <option value="7">7 días (1 semana)</option>
+      </select>
+
+
+
         <option value="3">3 días (Estricto)</option>
         <option value="5" selected>5 días (Estándar)</option>
         <option value="7">7 días (1 semana)</option>
@@ -210,6 +250,25 @@
       return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
     }
 
+
+
+    function getNoLeapSinceNicaea325(now) {
+      // Concilio de Nicea: 20 de mayo de 325 d.C. (estandarización del calendario juliano)
+      const epoch325 = new Date(0);
+      epoch325.setUTCFullYear(325, 4, 20);
+      epoch325.setUTCHours(0, 0, 0, 0);
+
+      const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const elapsedDays = Math.floor((todayUTC - epoch325.getTime()) / 86400000);
+      // Días restantes de 325 d.C. desde el 20 de mayo hasta 31 dic = 225 días
+      let rem = elapsedDays - 225;
+      let year = 326 + Math.floor(rem / 365);
+      let doy = (rem % 365) + 1;
+      return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
+    }
+
+
+
     function getExactEquationOfTimeMinutes(now) {
       const jd = (now.getTime() / 86400000) + 2440587.5;
       const T = (jd - 2451545.0) / 36525.0;
@@ -231,6 +290,85 @@
         1.25 * e * e * Math.sin(2 * Mr);
       return (eotRad * 180 / Math.PI) * 4;
     }
+
+
+
+
+    // Longitudes aproximadas por zona horaria común (para funcionar sin pedir permisos)
+    const TZ_LONGITUDES = {
+      "America/Monterrey": -100.31,
+      "America/Mexico_City": -99.13,
+      "America/Guadalajara": -103.35,
+      "America/Tijuana": -117.03,
+      "America/Hermosillo": -110.97,
+      "America/Chihuahua": -106.08,
+      "America/Cancun": -86.85,
+      "America/Bogota": -74.07,
+      "America/Lima": -77.04,
+      "America/Santiago": -70.67,
+      "America/Argentina/Buenos_Aires": -58.38,
+      "America/New_York": -74.01,
+      "America/Chicago": -87.63,
+      "America/Denver": -104.99,
+      "America/Los_Angeles": -118.24,
+      "Europe/Madrid": -3.70
+    };
+
+    let userLon = null;
+    let lonSource = "estimada por huso";
+
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (TZ_LONGITUDES[tz] !== undefined) {
+        userLon = TZ_LONGITUDES[tz];
+        lonSource = "ciudad (" + tz.split("/").pop().replace(/_/g, " ") + ")";
+      } else {
+        // Estimación estándar: cada hora de offset UTC equivale a 15° de longitud
+        userLon = -(new Date().getTimezoneOffset() / 60) * 15;
+      }
+    } catch (e) {
+      userLon = -100.31;
+    }
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return;
+      const gBtn = document.getElementById("gpsBtn");
+      gBtn.textContent = "⏳ Ubicando...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLon = pos.coords.longitude;
+          lonSource = `GPS (${pos.coords.latitude.toFixed(2)}°, ${userLon.toFixed(2)}°)`;
+          gBtn.textContent = "✓ GPS activo";
+        },
+        () => {
+          gBtn.textContent = "📍 GPS exacto";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    function updateSolarTrueClock(now, eotMinutes) {
+      // Tiempo Universal (UTC) en minutos desde medianoche
+      const utcMinutes =
+        now.getUTCHours() * 60 +
+        now.getUTCMinutes() +
+        now.getUTCSeconds() / 60 +
+        now.getUTCMilliseconds() / 60000;
+
+      // Hora Solar Verdadera = UTC + (Longitud * 4 min/grado) + Ecuación del Tiempo real
+      let solarTotalMin = (utcMinutes + userLon * 4 + eotMinutes) % 1440;
+      if (solarTotalMin < 0) solarTotalMin += 1440;
+
+      const sH = String(Math.floor(solarTotalMin / 60)).padStart(2, "0");
+      const sM = String(Math.floor(solarTotalMin % 60)).padStart(2, "0");
+      const sS = String(Math.floor((solarTotalMin * 60) % 60)).padStart(2, "0");
+
+      document.getElementById("solarTrueClock").textContent = `${sH}:${sM}:${sS}`;
+      const eotSign = eotMinutes >= 0 ? "+" : "";
+      document.getElementById("solarPosInfo").textContent =
+        `Longitud ${userLon.toFixed(2)}° (${lonSource}) · EoT real: ${eotSign}${eotMinutes.toFixed(1)} min`;
+    }
+
 
     function update() {
       const now = new Date();
@@ -259,6 +397,17 @@
       const historic = getNoLeapSince1582(now);
       document.getElementById("curiosityText").innerHTML =
         `<span>Dato histórico:</span> Si el Papa Gregorio XIII hubiera quitado los bisiestos desde el día uno (15 oct 1582), hoy sería <strong>${historic.day} de ${historic.month} de ${historic.year}</strong>.`;
+
+     
+           const nicaea = getNoLeapSinceNicaea325(now);
+      document.getElementById("nicaeaText").innerHTML =
+        `Si desde el Concilio de Nicea (20 de mayo de 325 d.C.) hubieran quitado los bisiestos <strong>sin compensación orbital (solo Fase 1)</strong>, hoy sería <strong>${nicaea.day} de ${nicaea.month} de ${nicaea.year}</strong>.<br><br>` +
+        `En cambio, si desde el año 325 hubieran usado el <strong>Reloj Astronómico Completo (v3.0)</strong>, hoy seguiría siendo exactamente <strong>2026</strong> —sin un solo 29 de febrero en 1,701 años y sin que el Papa tuviera que borrar 10 días en 1582.<br>` +
+        `<em style="color: #f59e0b; display: inline-block; margin-top: 8px;">"Quien controla el tiempo controla tu vida."</em>`;
+
+      updateSolarTrueClock(now, eotMinutes);
+
+
     }
 
     const btn = document.getElementById("modeBtn");
