@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reloj Solar & Calendario Sin Bisiestos</title>
+  <title>Anno Perpetuo · Reloj Sin Bisiestos</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
       --bg: #0f172a;
@@ -105,16 +107,13 @@
     <button class="toggle-btn" id="shareBtn" style="margin-top: 10px; border-color: #334155; background: rgba(255,255,255,0.04); font-size: 13px;">
       📋 Compartir mi fecha sin bisiestos
     </button>
+    <a id="apkDownloadBtn" href="https://github.com" target="_blank" rel="noopener" style="display: block; margin-top: 10px; padding: 11px 16px; border-radius: 12px; border: 1px solid #334155; background: rgba(56, 189, 248, 0.06); color: #94a3b8; font-size: 12.5px; font-weight: 600; text-decoration: none;">
+      📲 Descargar App Android (.apk)
+    </a>
 
-    <p class="pitch-box" id="pitchText">Estás viendo el calendario civil normal de 365 días (sin días bisiestos).</p>
-
-
-
-
+    <p class="pitch-box" id="pitchText">Una variación suave de ±1:30 min es el precio mínimo por eliminar los saltos de fecha, los errores de software cada 4 años y las jornadas laborales sin paga en bisiestos.</p>
 
     <div class="curiosity" id="curiosityText"></div>
-
-
 
     <details style="margin-top: 10px; font-size: 12px; color: #94a3b8; cursor: pointer; text-align: left; background: rgba(15, 23, 42, 0.45); padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;">
       <summary style="color: #38bdf8; font-weight: 600; outline: none;">
@@ -131,34 +130,17 @@
         </div>
         <div id="solarTrueClock" style="font-size: 22px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums;">--:--:--</div>
         <div id="solarPosInfo" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">Calculando longitud geográfica...</div>
-
-        <div id="solarPosInfo" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">Calculando longitud geográfica...</div>
         <p style="margin-top: 8px; font-size: 11px; color: #fde68a; line-height: 1.4;">
           Si tomaras este reloj ahora mismo junto con la órbita completa, podrías olvidarte de los años bisiestos y de las reformas de calendario para siempre.
         </p>
-
       </div>
     </details>
 
-
-
-
-
-
-
     <div style="margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; font-size: 11.5px; color: #94a3b8; line-height: 1.45;">
       <label for="tolSelect"><strong>Tolerancia climática máxima:</strong> </label>
-
       <select id="tolSelect" style="background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; margin-left: 4px;">
         <option value="3" selected>3 días (Estricto · Estándar)</option>
         <option value="5">5 días (Moderado)</option>
-        <option value="7">7 días (1 semana)</option>
-      </select>
-
-
-
-        <option value="3">3 días (Estricto)</option>
-        <option value="5" selected>5 días (Estándar)</option>
         <option value="7">7 días (1 semana)</option>
       </select>
       <p id="viabilityMsg" style="margin-top: 8px; color: #cbd5e1;"></p>
@@ -167,16 +149,13 @@
       </p>
     </div>
 
-    <a class="footer-link" href="https://kautrs.github.io/calendario-heliocentrico/" target="_blank" rel="noopener">
+    <a class="footer-link" href="https://github.io" target="_blank" rel="noopener">
       Explorar versión astronómica completa →
     </a>
   </div>
 
 
-
-
-
-  <script>
+    <script>
     let uniform30Mode = false;
 
     const MONTHS_CIVIL = new Array(
@@ -209,11 +188,54 @@
       { name: "diciembre", days: 31 }
     );
 
+    const TZ_LONGITUDES = {
+      "America/Monterrey": -100.31,
+      "America/Mexico_City": -99.13,
+      "America/Guadalajara": -103.35,
+      "America/Tijuana": -117.03,
+      "America/Hermosillo": -110.97,
+      "America/Chihuahua": -106.08,
+      "America/Cancun": -86.85,
+      "America/Bogota": -74.07,
+      "America/Lima": -77.04,
+      "America/Santiago": -70.67,
+      "America/Argentina/Buenos_Aires": -58.38,
+      "America/New_York": -74.01,
+      "America/Chicago": -87.63,
+      "America/Denver": -104.99,
+      "America/Los_Angeles": -118.24,
+      "Europe/Madrid": -3.70
+    };
+
+    let userLon = -100.31;
+    let lonSource = "estimada por huso";
+
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const city = tz.split("/").pop().replace(/_/g, " ");
       document.getElementById("cityLabel").textContent = "Hora Local · " + city;
+      if (TZ_LONGITUDES[tz] !== undefined) {
+        userLon = TZ_LONGITUDES[tz];
+        lonSource = "ciudad (" + city + ")";
+      } else {
+        userLon = -(new Date().getTimezoneOffset() / 60) * 15;
+      }
     } catch (e) {}
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return;
+      const gBtn = document.getElementById("gpsBtn");
+      gBtn.textContent = "⏳ Ubicando...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLon = pos.coords.longitude;
+          lonSource = `GPS (${pos.coords.latitude.toFixed(2)}°, ${userLon.toFixed(2)}°)`;
+          gBtn.textContent = "✓ GPS activo";
+        },
+        () => { gBtn.textContent = "📍 GPS exacto"; },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
 
     function getPerpetual365State(now) {
       const anchorUTC = Date.UTC(2026, 0, 1, 0, 0, 0, 0);
@@ -224,7 +246,6 @@
       const elapsedDaysExact = (localAsUTC - anchorUTC) / 86400000;
       const totalDays = Math.floor(elapsedDaysExact);
       const dayFraction = elapsedDaysExact - totalDays;
-
       const year = 2026 + Math.floor(totalDays / 365);
       const doy = (((totalDays % 365) + 365) % 365) + 1 + dayFraction;
       return { year, doy };
@@ -250,25 +271,17 @@
       return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
     }
 
-
-
     function getNoLeapSinceNicaea325(now) {
-      // Concilio de Nicea: 20 de mayo de 325 d.C. (estandarización del calendario juliano)
       const epoch325 = new Date(0);
       epoch325.setUTCFullYear(325, 4, 20);
       epoch325.setUTCHours(0, 0, 0, 0);
-
       const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
       const elapsedDays = Math.floor((todayUTC - epoch325.getTime()) / 86400000);
-      // Días restantes de 325 d.C. desde el 20 de mayo hasta 31 dic = 225 días
       let rem = elapsedDays - 225;
       let year = 326 + Math.floor(rem / 365);
       let doy = (rem % 365) + 1;
       return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
     }
-
-
-
     function getExactEquationOfTimeMinutes(now) {
       const jd = (now.getTime() / 86400000) + 2440587.5;
       const T = (jd - 2451545.0) / 36525.0;
@@ -291,123 +304,50 @@
       return (eotRad * 180 / Math.PI) * 4;
     }
 
-
-
-
-    // Longitudes aproximadas por zona horaria común (para funcionar sin pedir permisos)
-    const TZ_LONGITUDES = {
-      "America/Monterrey": -100.31,
-      "America/Mexico_City": -99.13,
-      "America/Guadalajara": -103.35,
-      "America/Tijuana": -117.03,
-      "America/Hermosillo": -110.97,
-      "America/Chihuahua": -106.08,
-      "America/Cancun": -86.85,
-      "America/Bogota": -74.07,
-      "America/Lima": -77.04,
-      "America/Santiago": -70.67,
-      "America/Argentina/Buenos_Aires": -58.38,
-      "America/New_York": -74.01,
-      "America/Chicago": -87.63,
-      "America/Denver": -104.99,
-      "America/Los_Angeles": -118.24,
-      "Europe/Madrid": -3.70
-    };
-
-    let userLon = null;
-    let lonSource = "estimada por huso";
-
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (TZ_LONGITUDES[tz] !== undefined) {
-        userLon = TZ_LONGITUDES[tz];
-        lonSource = "ciudad (" + tz.split("/").pop().replace(/_/g, " ") + ")";
-      } else {
-        // Estimación estándar: cada hora de offset UTC equivale a 15° de longitud
-        userLon = -(new Date().getTimezoneOffset() / 60) * 15;
-      }
-    } catch (e) {
-      userLon = -100.31;
-    }
-
-    document.getElementById("gpsBtn").addEventListener("click", () => {
-      if (!navigator.geolocation) return;
-      const gBtn = document.getElementById("gpsBtn");
-      gBtn.textContent = "⏳ Ubicando...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userLon = pos.coords.longitude;
-          lonSource = `GPS (${pos.coords.latitude.toFixed(2)}°, ${userLon.toFixed(2)}°)`;
-          gBtn.textContent = "✓ GPS activo";
-        },
-        () => {
-          gBtn.textContent = "📍 GPS exacto";
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    });
-
     function updateSolarTrueClock(now, eotMinutes) {
-      // Tiempo Universal (UTC) en minutos desde medianoche
       const utcMinutes =
         now.getUTCHours() * 60 +
         now.getUTCMinutes() +
         now.getUTCSeconds() / 60 +
         now.getUTCMilliseconds() / 60000;
-
-      // Hora Solar Verdadera = UTC + (Longitud * 4 min/grado) + Ecuación del Tiempo real
       let solarTotalMin = (utcMinutes + userLon * 4 + eotMinutes) % 1440;
       if (solarTotalMin < 0) solarTotalMin += 1440;
-
       const sH = String(Math.floor(solarTotalMin / 60)).padStart(2, "0");
       const sM = String(Math.floor(solarTotalMin % 60)).padStart(2, "0");
       const sS = String(Math.floor((solarTotalMin * 60) % 60)).padStart(2, "0");
-
       document.getElementById("solarTrueClock").textContent = `${sH}:${sM}:${sS}`;
       const eotSign = eotMinutes >= 0 ? "+" : "";
       document.getElementById("solarPosInfo").textContent =
         `Longitud ${userLon.toFixed(2)}° (${lonSource}) · EoT real: ${eotSign}${eotMinutes.toFixed(1)} min`;
     }
 
-
     function update() {
       const now = new Date();
       const state = getPerpetual365State(now);
       const doy = state.doy;
-
       const eotMinutes = getExactEquationOfTimeMinutes(now);
       const elasticOffsetSec = Math.max(-90, Math.min(90, eotMinutes * 5.4));
-
       const adjustedTime = new Date(now.getTime() + elasticOffsetSec * 1000);
       const hh = String(adjustedTime.getHours()).padStart(2, "0");
       const mm = String(adjustedTime.getMinutes()).padStart(2, "0");
       const ss = String(adjustedTime.getSeconds()).padStart(2, "0");
-
       document.getElementById("clockDisplay").textContent = `${hh}:${mm}:${ss}`;
       const sign = elasticOffsetSec >= 0 ? "+" : "";
       document.getElementById("elasticDelta").textContent =
         `Segundos elásticos activos: ${sign}${elasticOffsetSec.toFixed(1)}s (límite ±1:30 min)`;
-
       const monthsArr = uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL;
       const current = formatFromDoy(Math.floor(doy), state.year, monthsArr);
-
       document.getElementById("dateMain").textContent =
         `${current.day} de ${current.month} de ${current.year}`;
-
       const historic = getNoLeapSince1582(now);
       document.getElementById("curiosityText").innerHTML =
         `<span>Dato histórico:</span> Si el Papa Gregorio XIII hubiera quitado los bisiestos desde el día uno (15 oct 1582), hoy sería <strong>${historic.day} de ${historic.month} de ${historic.year}</strong>.`;
-
-     
-           const nicaea = getNoLeapSinceNicaea325(now);
+      const nicaea = getNoLeapSinceNicaea325(now);
       document.getElementById("nicaeaText").innerHTML =
         `Si desde el Concilio de Nicea (20 de mayo de 325 d.C.) hubieran quitado los bisiestos <strong>sin compensación orbital (solo Fase 1)</strong>, hoy sería <strong>${nicaea.day} de ${nicaea.month} de ${nicaea.year}</strong>.<br><br>` +
-        `En cambio, si desde el año 325 hubieran usado el <strong>Reloj Astronómico Completo (v3.0)</strong>, hoy seguiría siendo exactamente <strong>2026</strong> —sin un solo 29 de febrero en 1,701 años y sin que el Papa tuviera que borrar 10 días en 1582.<br>` +
+        `En cambio, si desde el año 325 hubieran usado el <strong>Modo Heliocéntrico / Horario Solar Real (v3.0)</strong>, hoy seguiría siendo exactamente <strong>2026</strong> —sin un solo 29 de febrero en 1,701 años y sin que el Papa tuviera que borrar 10 días en 1582.<br>` +
         `<em style="color: #f59e0b; display: inline-block; margin-top: 8px;">"Quien controla el tiempo controla tu vida."</em>`;
-
       updateSolarTrueClock(now, eotMinutes);
-
-
     }
 
     const btn = document.getElementById("modeBtn");
@@ -426,22 +366,17 @@
         document.getElementById("dateSub").textContent =
           "Año fijo de 365 días · Sin 29 de febrero";
         document.getElementById("pitchText").textContent =
-          "Estás viendo el calendario civil normal de 365 días (sin días bisiestos).";
+          "Una variación suave de ±1:30 min es el precio mínimo por eliminar los saltos de fecha, los errores de software cada 4 años y las jornadas laborales sin paga en bisiestos.";
       }
-
-
-
-
-
       update();
     });
 
-        document.getElementById("shareBtn").addEventListener("click", async () => {
+    document.getElementById("shareBtn").addEventListener("click", async () => {
       const dateTxt = document.getElementById("dateMain").textContent;
       const timeTxt = document.getElementById("clockDisplay").textContent;
-      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: `;
+      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: https://github.io`;
       if (navigator.share) {
-        try { await navigator.share({ title: "Año Perpetuo 365", text: shareMsg }); } catch (e) {}
+        try { await navigator.share({ title: "Anno Perpetuo 365", text: shareMsg }); } catch (e) {}
       } else {
         await navigator.clipboard.writeText(shareMsg);
         const sBtn = document.getElementById("shareBtn");
@@ -455,7 +390,6 @@
       const annualDrift = 0.24219;
       const validYears = Math.floor(maxDriftDays / annualDrift);
       const limitYear = 2026 + validYears;
-
       const msgEl = document.getElementById("viabilityMsg");
       msgEl.innerHTML =
         `Este sistema funciona viablemente hasta el año <strong>${limitYear}</strong> (margen de ${maxDriftDays} días). ` +
@@ -464,9 +398,12 @@
 
     document.getElementById("tolSelect").addEventListener("change", updateViabilityNotice);
     updateViabilityNotice();
-
     update();
     setInterval(update, 250);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
