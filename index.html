@@ -374,7 +374,8 @@
     document.getElementById("shareBtn").addEventListener("click", async () => {
       const dateTxt = document.getElementById("dateMain").textContent;
       const timeTxt = document.getElementById("clockDisplay").textContent;
-      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: `;https://kautrs.github.io/calendario-heliocentrico/
+      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: https://kautrs.github.io/calendario-heliocentrico/`;
+
       if (navigator.share) {
         try { await navigator.share({ title: "Anno Perpetuo 365", text: shareMsg }); } catch (e) {}
       } else {
