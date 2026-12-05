@@ -149,7 +149,7 @@
       </p>
     </div>
 
-    <a class="footer-link" href="https://github.io" target="_blank" rel="noopener">
+    <a class="footer-link" href="https://kautrs.github.io/calendario-heliocentrico/" target="_blank" rel="noopener">
       Explorar versión astronómica completa →
     </a>
   </div>
@@ -374,7 +374,7 @@
     document.getElementById("shareBtn").addEventListener("click", async () => {
       const dateTxt = document.getElementById("dateMain").textContent;
       const timeTxt = document.getElementById("clockDisplay").textContent;
-      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: https://github.io`;
+      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: `;https://kautrs.github.io/calendario-heliocentrico/
       if (navigator.share) {
         try { await navigator.share({ title: "Anno Perpetuo 365", text: shareMsg }); } catch (e) {}
       } else {
