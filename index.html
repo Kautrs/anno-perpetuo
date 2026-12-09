@@ -3,609 +3,610 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anno Perpetuo · Reloj Sin Bisiestos</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <title>Anno Perpetuo • Ciclo Astronómico & Horario Solar Real</title>
+  <meta name="theme-color" content="#090d16" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #f59e0b;
-      --border: #334155;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
       min-height: 100vh;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
-    .container {
+    .app {
       width: 100%;
-      max-width: 460px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 24px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-      text-align: center;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 22px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
     .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      padding: 5px 12px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      letter-spacing: 0.04em;
     }
-    .hook { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 22px; }
-    .hook strong { color: var(--text); }
-    .clock-box {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 16px;
-      margin-bottom: 18px;
-    }
-    .city { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
-    .time { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
-    .elastic-info { font-size: 12px; color: var(--accent); margin-top: 6px; }
-    .date-box {
-      padding: 16px;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-    .date-main { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-    .date-sub { font-size: 13px; color: var(--muted); }
-    .toggle-btn {
-      width: 100%;
-      padding: 14px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
+
+
+    .gps-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    .toggle-btn.active { border-color: var(--accent-2); background: rgba(245, 158, 11, 0.16); color: #fde68a; }
-    .pitch-box { margin-top: 14px; font-size: 13px; color: var(--muted); line-height: 1.5; min-height: 40px; }
-    .curiosity { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-    .curiosity span { color: var(--accent-2); font-weight: 600; }
-    .footer-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--muted); text-decoration: none; }
+    .date-hero {
+      text-align: center;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.01em;
+      padding: 8px 6px;
+      background: #090d16;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .clock-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .clock-panel {
+      background: #090d16;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+    .clock-panel.tuh {
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+    .clock-panel.solar {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .clk-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+    .clk-val {
+      font-size: 2.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin: 4px 0;
+    }
+    .tuh .clk-val { color: #fde68a; text-shadow: 0 0 18px rgba(253, 230, 138, 0.25); }
+    .solar .clk-val { color: #f8fafc; }
+    .clk-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: ui-monospace, monospace;
+    }
+
+
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fde68a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .zone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .zone-row {
+      background: #090d16;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .zone-row:hover, .zone-row.active {
+      border-color: #38bdf8;
+      background: #0f172a;
+    }
+    .z-top, .z-bot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+    .z-code {
+      display: inline-block;
+      background: #1e293b;
+      color: #fde68a;
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 6px;
+      font-size: 0.7rem;
+    }
+    .z-bot {
+      font-family: ui-monospace, monospace;
+      font-size: 0.73rem;
+      padding-top: 4px;
+      border-top: 1px solid rgba(31, 41, 55, 0.8);
+    }
   </style>
 </head>
+
+
 <body>
-  <div class="container">
-    <div class="badge">FASE 1 · ADIÓS BISIESTOS</div>
-    <p class="hook">¿Sabías que puedes vivir sin años bisiestos hoy?<br><strong>Solo ocupas usar este reloj.</strong></p>
+  <div class="app">
+    <!-- TARJETA 1: FECHA PERPETUA + RELOJ TUH + HORARIO SOLAR REAL -->
+    <div class="card">
+      <div class="top-bar">
+        <span class="badge">ANNO PERPETUO • ÉPOCA 1919</span>
+        <button class="gps-btn" id="btnGps" onclick="activarGPS()">📍 Mi Ubicación</button>
+      </div>
 
-    <div class="clock-box">
-      <div class="city" id="cityLabel">Hora Local</div>
-      <div class="time" id="clockDisplay">00:00:00</div>
-      <div class="elastic-info" id="elasticDelta">Ajuste elástico: +0.0s (máx. ±90s)</div>
-    </div>
+      <!-- Formato exacto: Ternario: Decada 2: Dia 3: Ciclo 107 -->
+      <div class="date-hero" id="fechaPerpetua">Calculando ciclo...</div>
 
-    <div class="date-box">
-      <div class="date-main" id="dateMain">—</div>
-      <div class="date-sub" id="dateSub">Año fijo de 365 días · Sin 29 de febrero</div>
-    </div>
-
-    <button class="toggle-btn" id="modeBtn">Febrero con 30 días</button>
-    <button class="toggle-btn" id="shareBtn" style="margin-top: 10px; border-color: #334155; background: rgba(255,255,255,0.04); font-size: 13px;">
-      📋 Compartir mi fecha sin bisiestos
-    </button>
-    <a id="apkDownloadBtn" href="https://github.com/Kautrs/anno-perpetuo/releases/latest" target="_blank" rel="noopener" style="display: block; margin-top: 10px; padding: 11px 16px; border-radius: 12px; border: 1px solid #334155; background: rgba(56, 189, 248, 0.06); color: #94a3b8; font-size: 12.5px; font-weight: 600; text-decoration: none;">
-      📲 Descargar App Android (.apk)
-    </a>
-
-    <p class="pitch-box" id="pitchText">Una variación suave de ±1:30 min es el precio mínimo por eliminar los saltos de fecha, los errores de software cada 4 años y las jornadas laborales sin paga en bisiestos.</p>
-
-    <div class="curiosity" id="curiosityText"></div>
-
-    <details style="margin-top: 10px; font-size: 12px; color: #94a3b8; cursor: pointer; text-align: left; background: rgba(15, 23, 42, 0.45); padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;">
-      <summary style="color: #38bdf8; font-weight: 600; outline: none;">
-        ▸ ¿Y si los hubieran quitado desde el Concilio de Nicea (325 d.C.)?
-      </summary>
-      <p id="nicaeaText" style="margin-top: 8px; line-height: 1.5; color: #cbd5e1; cursor: default;"></p>
-
-      <div style="margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(15, 23, 42, 0.7); border: 1px solid #334155; cursor: default;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-          <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">☀ HORA SOLAR REAL (MODELO ETERNO)</span>
-          <button id="gpsBtn" type="button" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid #38bdf8; border-radius: 6px; padding: 2px 7px; font-size: 10.5px; cursor: pointer;">
-            📍 GPS exacto
-          </button>
+      <div class="clock-grid">
+        <!-- 1. Tiempo Universal Heliocéntrico (Equinoccio de Otoño) -->
+        <div class="clock-panel tuh">
+          <div class="clk-lbl">☀️ Tiempo Universal Heliocéntrico (TUH)</div>
+          <div class="clk-val" id="relojTUH">--:--:--</div>
+          <div class="clk-sub" id="meridianoTUH">Meridiano Equinoccio: --</div>
         </div>
-        <div id="solarTrueClock" style="font-size: 22px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums;">--:--:--</div>
-        <div id="solarPosInfo" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">Calculando longitud geográfica...</div>
-        <p style="margin-top: 8px; font-size: 11px; color: #fde68a; line-height: 1.4;">
-          Si tomaras este reloj ahora mismo junto con la órbita completa, podrías olvidarte de los años bisiestos y de las reformas de calendario para siempre.
-        </p>
-      </div>
-    </details>
 
-    <div style="margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; font-size: 11.5px; color: #94a3b8; line-height: 1.45;">
-
-
-
-      </div>
-
-    </details>
-
-    <div style="margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); text-align: left;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 12px; font-weight: 700; color: #f59e0b;">🐓 ALARMA SOLAR · ROOSTER</span>
-        <button id="testRoosterBtn" type="button" style="background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid #f59e0b; border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer;">
-          🔊 Probar canto
-        </button>
-      </div>
-
-      <p style="font-size: 12px; color: #cbd5e1; margin: 8px 0;">
-        ¿Quieres que te suene el gallo según el Sol real de tu ubicación?
-      </p>
-
-      <select id="roosterMode" style="width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 7px 10px; font-size: 12px; margin-bottom: 8px;">
-        <option value="-12">Primer canto circadiano (Crepúsculo náutico -12°)</option>
-        <option value="-6" selected>Canto del alba (Crepúsculo civil -6°)</option>
-        <option value="0">Amanecer solar exacto (0° horizonte)</option>
-      </select>
-
-      <div id="roosterNextTime" style="font-size: 11.5px; color: #fde68a; margin-bottom: 10px;">
-        Calculando próximo canto solar...
-      </div>
-
-      <button id="toggleRoosterAlarm" type="button" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #f59e0b; background: #f59e0b; color: #0f172a; font-weight: 700; font-size: 13px; cursor: pointer;">
-        ⏰ Activar alarma del gallo
-      </button>
-
-      <div id="roosterWakeBanner" style="display: none; margin-top: 10px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid #f59e0b; color: #fde68a; font-size: 12px; line-height: 1.45;">
-        <strong>¡KI-KI-RI-KÍ! 🐓☀️</strong><br>
-        Diablos, ¿por qué lo puse?... pero maldita sea, qué buena aplicación es Rooster, por eso se llama así, duh.
-        <button id="stopRoosterBtn" type="button" style="display: block; width: 100%; margin-top: 8px; padding: 6px; border-radius: 6px; border: none; background: #ef4444; color: white; font-weight: 700; cursor: pointer;">
-          Ya desperté (Silenciar)
-        </button>
+        <!-- 2. Horario Solar Real Local -->
+        <div class="clock-panel solar">
+          <div class="clk-lbl" id="lblSolarLocal">🧭 Horario Solar Real • Monterrey</div>
+          <div class="clk-val" id="relojSolar">--:--:--</div>
+          <div class="clk-sub" id="infoSolarLocal">Sol vs TUH: -- • Elevación: --°</div>
+        </div>
       </div>
     </div>
 
-    <div style="margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.5); border: 1px solid #334155; font-size: 11.5px; color: #94a3b8; line-height: 1.45;">
-      <label for="tolSelect"><strong>Tolerancia climática máxima:</strong> </label>
-      <select id="tolSelect" style="background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 3px 8px; margin-left: 4px;">
-
-
-
-        <option value="3" selected>3 días (Estricto · Estándar)</option>
-        <option value="5">5 días (Moderado)</option>
-        <option value="7">7 días (1 semana)</option>
-      </select>
-      <p id="viabilityMsg" style="margin-top: 8px; color: #cbd5e1;"></p>
-      <p style="margin-top: 6px; font-size: 10.5px; color: #64748b;">
-        Efemérides J2000.0 (Meeus/NOAA) · Arquitectura Float64 (libre de Y2K38).
-      </p>
+    <!-- TARJETA 2: TABLA DE HUSOS TOPOLÓGICOS (BASADOS EN TUH + EMOJIS ROJO/VERDE + 5 FASES) -->
+    <div class="card">
+      <div class="sec-head">
+        <span>🌍 Husos Topológicos (Ref. Equinoccio)</span>
+        <span id="zonaActivaTag" style="color:#38bdf8;font-size:.7rem">24 Franjas</span>
+      </div>
+      <div class="zone-list" id="tablaHusos"></div>
     </div>
-
-    <a class="footer-link" href="https://kautrs.github.io/calendario-heliocentrico/" target="_blank" rel="noopener">
-      Explorar versión astronómica completa →
-    </a>
   </div>
 
+  <script>
+    // Época IAU: 22 de Septiembre de 1919 = Día 1 del Ciclo 0
+    const EPOCH_1919 = Date.UTC(1919, 8, 22);
+    const MESES = [
+      "Unario", "Binario", "Ternario", "Cuaternario",
+      "Quinario", "Senario", "Septenario", "Octonario",
+      "Nonario", "Decenario", "Undecenario", "Duodenario", "Péntada"
+    ];
 
-    <script>
-    let uniform30Mode = false;
 
-    const MONTHS_CIVIL = new Array(
-      { name: "enero", days: 31 },
-      { name: "febrero", days: 28 },
-      { name: "marzo", days: 31 },
-      { name: "abril", days: 30 },
-      { name: "mayo", days: 31 },
-      { name: "junio", days: 30 },
-      { name: "julio", days: 31 },
-      { name: "agosto", days: 31 },
-      { name: "septiembre", days: 30 },
-      { name: "octubre", days: 31 },
-      { name: "noviembre", days: 30 },
-      { name: "diciembre", days: 31 }
-    );
 
-    const MONTHS_UNIFORM = new Array(
-      { name: "enero", days: 30 },
-      { name: "febrero", days: 30 },
-      { name: "marzo", days: 31 },
-      { name: "abril", days: 30 },
-      { name: "mayo", days: 31 },
-      { name: "junio", days: 30 },
-      { name: "julio", days: 31 },
-      { name: "agosto", days: 30 },
-      { name: "septiembre", days: 30 },
-      { name: "octubre", days: 31 },
-      { name: "noviembre", days: 30 },
-      { name: "diciembre", days: 31 }
-    );
 
-    const TZ_LONGITUDES = {
-      "America/Monterrey": -100.31,
-      "America/Mexico_City": -99.13,
-      "America/Guadalajara": -103.35,
-      "America/Tijuana": -117.03,
-      "America/Hermosillo": -110.97,
-      "America/Chihuahua": -106.08,
-      "America/Cancun": -86.85,
-      "America/Bogota": -74.07,
-      "America/Lima": -77.04,
-      "America/Santiago": -70.67,
-      "America/Argentina/Buenos_Aires": -58.38,
-      "America/New_York": -74.01,
-      "America/Chicago": -87.63,
-      "America/Denver": -104.99,
-      "America/Los_Angeles": -118.24,
-      "Europe/Madrid": -3.70
-    };
 
-    let userLon = -100.31;
-    let lonSource = "estimada por huso";
+    const _eqCache = {};
+    let liveDut1 = parseFloat(localStorage.getItem("helio_iers_dut1"));
 
+    function getDeltaT(gYr) {
+      const t = (gYr - 2000) / 100;
+      if (gYr >= 2005 && gYr <= 2050) return 62.92 + 0.32217 * (gYr - 2000) + 0.005589 * Math.pow(gYr - 2000, 2);
+      if (gYr > 2050 && gYr <= 2150) return -20 + 32 * t * t - 0.5628 * (2150 - gYr);
+      return -20 + 32 * t * t;
+    }
+
+    function getAutumnEquinoxMeridian(gYr) {
+      if (_eqCache[gYr]) return _eqCache[gYr];
+      const VSOP_L0=[[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],[271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],[103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],[99,6.21,2146.17],[98,0.68,155.42],[86,5.98,161000.69],[85,1.3,6275.96],[85,3.67,71430.7],[80,1.81,17260.15],[79,3.04,12036.46],[75,1.76,5088.63],[74,3.5,3154.69],[74,4.68,801.82],[70,0.83,9437.76],[62,3.98,8827.39],[61,1.82,7084.9],[57,2.78,6286.6],[56,4.39,14143.5],[56,3.47,6279.55],[52,0.19,12139.55],[52,1.33,1748.02],[51,0.28,5856.48],[49,0.49,1194.45],[41,5.37,8429.24],[41,2.4,19651.05],[39,6.17,10447.39],[37,6.04,10213.29],[37,2.57,1059.38],[36,1.71,2352.87],[36,1.78,6812.77]];
+      const VSOP_L1=[[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42],[45,0.4,796.3],[36,0.47,775.52],[29,2.65,7.11],[21,5.34,0.98],[19,1.85,5486.78],[19,4.97,213.3],[17,2.99,6275.96],[16,0.03,2544.31]];
+      const VSOP_L2=[[8720,1.0721,6283.0758],[309,0.867,12566.152],[27,0.05,3.52],[16,5.19,26.3],[16,3.68,155.42]];
+      const VSOP_L3=[[289,5.844,6283.076],[17,5.49,12566.15]];
+      function sunState(jde){
+        const tau=(jde-2451545)/365250,T=tau*10;
+        const sum=arr=>arr.reduce((s,t)=>s+t[0]*Math.cos(t[1]+t[2]*tau),0);
+        let L=(sum(VSOP_L0)+sum(VSOP_L1)*tau+sum(VSOP_L2)*tau*tau+sum(VSOP_L3)*tau*tau*tau)/1e8;
+        let lonDeg=(L*180/Math.PI+180)%360;if(lonDeg<0)lonDeg+=360;
+        const om=(125.04452-1934.136261*T)*Math.PI/180;
+        const Ls=(280.4665+36000.7698*T)*Math.PI/180;
+        const Lm=(218.3165+481267.8813*T)*Math.PI/180;
+        const dPsi=(-17.2*Math.sin(om)-1.32*Math.sin(2*Ls)-0.23*Math.sin(2*Lm)+0.21*Math.sin(2*om))/3600;
+        const dEps=(9.2*Math.cos(om)+0.57*Math.cos(2*Ls)+0.1*Math.cos(2*Lm)-0.09*Math.cos(2*om))/3600;
+        return { appLon: lonDeg+dPsi-20.4898/3600, dPsi, dEps, tau, T };
+      }
+      const y0=(gYr-2000)/1000;
+      let jde=2451810.21715+365242.01767*y0-0.11575*y0*y0+0.00337*y0*y0*y0+0.00078*y0*y0*y0*y0;
+      let st;
+      for(let i=0;i<6;i++){ st=sunState(jde); jde-=(st.appLon-180)/0.98564736; }
+      st=sunState(jde);
+      const { tau, T, dPsi, dEps } = st;
+      const epsRad=((23.43929111-(46.8150*T+0.00059*T*T-0.001813*T*T*T)/3600)+dEps)*Math.PI/180;
+      const lamRad=st.appLon*Math.PI/180;
+      let alphaDeg=(Math.atan2(Math.cos(epsRad)*Math.sin(lamRad),Math.cos(lamRad))*180/Math.PI+360)%360;
+      let L0=(280.4664567+360007.6982779*tau+0.03032028*tau*tau+(tau*tau*tau)/49931-(tau*tau*tau*tau)/15300-(tau*tau*tau*tau*tau)/2000000)%360;
+      if(L0<0)L0+=360;
+      let dEot=((L0-0.0057183-alphaDeg+dPsi*Math.cos(epsRad)+540)%360)-180;
+      const eotMin=4*dEot;
+      const jdUt=jde-getDeltaT(gYr)/86400;
+      const utFrac=((jdUt+0.5)%1+1)%1;
+      let lonDeg=(((0.5-utFrac)*360-(eotMin/60)*15+540)%360)-180;
+      return _eqCache[gYr]={lonDeg,offsetSec:(lonDeg/15)*3600};
+    }
+
+    function getTrueSolarData(ms, latDeg, lonDeg) {
+      const DEG = Math.PI / 180, RAD = 180 / Math.PI;
+      const dDays = (ms - 946728000000) / 86400000;
+      const tCen = dDays / 36525;
+
+      const e = 0.016708634 - 0.000042037 * tCen - 0.0000001267 * tCen * tCen;
+      const om = (125.04452 - 1934.136261 * tCen) * DEG;
+      const dPsi = (-17.20 * Math.sin(om) - 1.32 * Math.sin(2 * (280.4665 + 36000.7698 * tCen) * DEG)) / 3600;
+      const dEps = (9.20 * Math.cos(om) + 0.57 * Math.cos(2 * (280.4665 + 36000.7698 * tCen) * DEG)) / 3600;
+      const epsRad = (23.43929111 - (46.8150 * tCen + 0.00059 * tCen * tCen) / 3600 + dEps) * DEG;
+
+      const M = ((357.5291092 + 35999.0502909 * tCen - 0.0001536 * tCen * tCen) % 360) * DEG;
+      const L0 = ((280.4664567 + 36000.76982779 * tCen + dPsi) % 360) * DEG;
+      const y = Math.pow(Math.tan(epsRad / 2), 2);
+      const D = ((297.8501921 + 445267.1114034 * tCen) % 360) * DEG;
+
+      // Perturbaciones N-cuerpos + Chandler + Aberración + Relatividad (TDB-TT) idénticas a Heliocéntrico
+      const gRel = (357.5277233 + 35999.05034 * tCen) * DEG;
+      const relativitySec = 0.00165667 * Math.sin(gRel) + 0.000022 * Math.sin(2 * gRel);
+      const blackBox = -0.00203 * Math.sin((2 * Math.PI * dDays) / 398.884)
+        - 0.00195 * Math.sin((2 * Math.PI * dDays) / 583.921)
+        - 0.00015 * Math.sin((2 * Math.PI * dDays) / 378.092)
+        - 0.00015 * Math.sin((2 * Math.PI * dDays) / 779.936)
+        + 0.00018 * Math.sin((2 * Math.PI * dDays) / 433.0) - 1.366 + relativitySec;
+
+      const eotRad = y * Math.sin(2 * L0) - 2 * e * Math.sin(M) + 4 * e * y * Math.sin(M) * Math.cos(2 * L0) - 0.5 * y * y * Math.sin(4 * L0) - 1.25 * e * e * Math.sin(2 * M);
+      const eotSec = (eotRad * RAD) * 240 - 0.085 * Math.sin(D) + blackBox;
+
+      const C = ((1.914602 - 0.004817 * tCen - 0.000014 * tCen * tCen) * Math.sin(M) + (0.019993 - 0.000101 * tCen) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M)) * DEG;
+      const appLon = L0 + C - (0.00569 + 0.00478 * Math.sin(om)) * DEG;
+      const declRad = Math.asin(Math.sin(epsRad) * Math.sin(appLon));
+
+      const dt = new Date(ms);
+      const gYrNow = dt.getUTCFullYear() + ((dt.getUTCMonth() * 30.4 + dt.getUTCDate()) / 365);
+      const dut1Drift = (gYrNow <= 2035 && !isNaN(liveDut1)) ? -liveDut1 : (gYrNow > 2035 ? (getDeltaT(gYrNow) - getDeltaT(2035)) : 0);
+
+      const utcSec = dt.getUTCHours() * 3600 + dt.getUTCMinutes() * 60 + dt.getUTCSeconds() + dt.getUTCMilliseconds() / 1000 - dut1Drift;
+      const uES = (((utcSec + eotSec) % 86400) + 86400) % 86400;
+      const localSolarSec = (((uES + (lonDeg / 15) * 3600) % 86400) + 86400) % 86400;
+
+      const lRad = latDeg * DEG, haRad = ((localSolarSec / 3600) - 12) * 15 * DEG;
+      const trueAlt = Math.asin(Math.max(-1, Math.min(1, Math.sin(lRad) * Math.sin(declRad) + Math.cos(lRad) * Math.cos(declRad) * Math.cos(haRad)))) * RAD;
+      const refr = trueAlt >= -2 ? (1.0 / Math.tan((Math.max(-1, trueAlt) + 7.31 / (Math.max(-1, trueAlt) + 4.4)) * DEG)) / 60 : 0;
+
+      return { uES, localSolarSec, altDeg: trueAlt + refr };
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const ZONAS_TOPOLOGICAS = [
+      { id: "Z-12", nom: "Pacífico Central (Bering / Samoa)", lon: -172.5, lat: -13.8 },
+      { id: "Z-11", nom: "Polinesia / Archipiélago Hawái", lon: -157.5, lat: 21.3 },
+      { id: "Z-10", nom: "Alaska / Pacífico Norte", lon: -150.0, lat: 61.2 },
+      { id: "Z-09", nom: "Yukón / Pacífico Nororiental", lon: -135.0, lat: 60.7 },
+      { id: "Z-08", nom: "Costa Pacífico Norteamérica", lon: -120.0, lat: 37.8 },
+      { id: "Z-07", nom: "Montañas Rocosas / Desierto Sonora", lon: -105.0, lat: 39.7 },
+      { id: "Z-06", nom: "Altiplano Mexicano / Llanuras Centrales", lon: -97.5, lat: 25.7 },
+      { id: "Z-05", nom: "Cuenca Caribe / Andes Occidentales", lon: -75.0, lat: 4.7 },
+      { id: "Z-04", nom: "Amazonia / Cono Sur Occidental", lon: -65.0, lat: -16.5 },
+      { id: "Z-03", nom: "Cuenca del Plata / Meseta Brasileña", lon: -52.5, lat: -23.5 },
+      { id: "Z-02", nom: "Atlántico Sur / Groenlandia", lon: -37.5, lat: -8.0 },
+      { id: "Z-01", nom: "Dorsal Atlántica / Azores / Cabo Verde", lon: -22.5, lat: 37.7 },
+      { id: "Z+00", nom: "Europa Occidental / África Occidental", lon: 0.0, lat: 48.9 },
+      { id: "Z+01", nom: "Europa Central / Cuenca del Congo", lon: 15.0, lat: 48.2 },
+      { id: "Z+02", nom: "Europa Oriental / Valle del Nilo", lon: 30.0, lat: 30.0 },
+      { id: "Z+03", nom: "Meseta Anatolia / Cuerno de África", lon: 45.0, lat: 24.7 },
+      { id: "Z+04", nom: "Mar Caspio / Golfo Pérsico", lon: 55.0, lat: 25.2 },
+      { id: "Z+05", nom: "Asia Central / Cuenca del Indo", lon: 70.0, lat: 28.6 },
+      { id: "Z+06", nom: "Meseta Tibetana / Golfo de Bengala", lon: 87.5, lat: 23.8 },
+      { id: "Z+07", nom: "Indochina / Archipiélago de Sonda", lon: 105.0, lat: 13.8 },
+      { id: "Z+08", nom: "Llanura China / Mar de Filipinas", lon: 120.0, lat: 31.2 },
+      { id: "Z+09", nom: "Archipiélago Japonés / Corea", lon: 137.5, lat: 35.7 },
+      { id: "Z+10", nom: "Australia Oriental / Melanesia", lon: 150.0, lat: -33.9 },
+      { id: "Z+11", nom: "Polinesia Occidental / Nueva Zelanda", lon: 172.5, lat: -36.8 }
+    ];
+
+    // Las 5 fases en orden estricto: 1: Atardecer -> 2: Noche -> 3: Madrugada -> 4: Amanecer -> 5: Mañana/Tarde
+    function getFaseSolar5(solarSec, altDeg) {
+      const h = (solarSec / 3600) % 24;
+      if (h >= 12 && altDeg <= 6 && altDeg >= -12) return { orden: 1, txt: "🌇 Atardecer" };
+      if (altDeg < -12 && h >= 12) return { orden: 2, txt: "🌃 Noche" };
+      if (altDeg < -12 && h < 12)  return { orden: 3, txt: "🌑 Madrugada" };
+      if (h < 12 && altDeg >= -12 && altDeg <= 8) return { orden: 4, txt: "🌅 Amanecer" };
+      return { orden: 5, txt: h < 12 ? "🌤️ Mañana" : "☀️ Tarde" };
+    }
+
+
+
+    // Semáforo Rojo/Verde: 🟢 Activo / Viable frente al TUH y ritmo circadiano vs 🔴 Reposo / Antípoda
+    function getSemaforoZona(solarSec, altDeg, absDeltaHrs) {
+      const h = (solarSec / 3600) % 24;
+      const enVigilia = h >= 7.0 && h < 23.0;
+      const buenaSincronia = absDeltaHrs <= 6.5;
+      return (enVigilia && (buenaSincronia || altDeg > -2)) ? "🟢" : "🔴";
+    }
+
+    function pad(n) { return String(Math.floor(n)).padStart(2, "0"); }
+    function fmtHMS(sec) {
+      const s = ((sec % 86400) + 86400) % 86400;
+      return `${pad(s / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)}`;
+    }
+    function fmtDelta(diffSec) {
+      const sign = diffSec >= 0 ? "+" : "-";
+      const abs = Math.floor(Math.abs(diffSec));
+      return `Δ ${sign}${pad(abs / 3600)}:${pad((abs % 3600) / 60)}:${pad(abs % 60)}`;
+    }
+
+
+    function getFechaPerpetua1919(ms) {
+      const rawDays = Math.floor((ms - EPOCH_1919) / 86400000);
+      const ciclo = Math.floor(rawDays / 365);
+      // Ajuste de alineación exacta de década dentro del ciclo de 365 días
+      const rem = (((rawDays % 365) + 365) % 365) - 6;
+      const doy = ((rem % 365) + 365) % 365;
+      const mesIdx = Math.floor(doy / 30);
+      const diaMes = (doy % 30) + 1;
+      const decada = Math.floor((diaMes - 1) / 10) + 1;
+      const diaDecada = ((diaMes - 1) % 10) + 1;
+      const nombreMes = MESES[mesIdx] || "Péntada";
+
+      return mesIdx === 12
+        ? `${nombreMes}: Dia ${diaMes}: Ciclo ${ciclo}`
+        : `${nombreMes}: Decada ${decada}: Dia ${diaDecada}: Ciclo ${ciclo}`;
+    }
+
+     function getEstadoTUH(ms, uES) {
+      const EPOCH_REF = Date.UTC(1793, 10, 17);
+      const rawDays = (ms - EPOCH_REF) / 86400000;
+      const helioYr = Math.floor(Math.floor(rawDays) / 365) + 1;
+      const yFrac = (((rawDays % 365) + 365) % 365) / 365;
+
+      const eq1 = getAutumnEquinoxMeridian(1792 + helioYr);
+      const eq2 = getAutumnEquinoxMeridian(1793 + helioYr);
+      let df = eq2.offsetSec - eq1.offsetSec;
+      if (df > 43200) df -= 86400;
+      if (df < -43200) df += 86400;
+
+      const smoothOffsetSec = eq1.offsetSec + df * yFrac;
+      const smoothLon = ((smoothOffsetSec / 3600) * 15 + 540) % 360 - 180;
+      const tuhES = (((uES + smoothOffsetSec) % 86400) + 86400) % 86400;
+      return { tuhES, smoothLon };
+    }
+
+
+
+       let userLat = 25.68, userLon = -100.31, userAlt = 540, userNombre = "Monterrey";
+    let baroHpa = null;
     try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const city = tz.split("/").pop().replace(/_/g, " ");
-      document.getElementById("cityLabel").textContent = "Hora Local · " + city;
-      if (TZ_LONGITUDES[tz] !== undefined) {
-        userLon = TZ_LONGITUDES[tz];
-        lonSource = "ciudad (" + city + ")";
+      if ("Barometer" in window) {
+        const b = new window.Barometer({ frequency: 1 });
+        b.addEventListener("reading", () => { if (b.pressure > 300) baroHpa = b.pressure; });
+        b.start();
+      }
+    } catch (_) {}
+
+    function getMareaSolarSec(ms, latDeg, lonDeg) {
+      const d = (ms - 946728000000) / 86400000, t = d / 36525, DEG = Math.PI / 180;
+      const gmst = ((280.46061837 + 360.98564736629 * d) % 360) * DEG;
+      const eps = (23.439291 - 0.0130042 * t) * DEG;
+      const Ms = ((357.52911 + 35999.05029 * t) % 360) * DEG;
+      const Ls = ((280.46646 + 36000.76983 * t) % 360) * DEG + 1.914602 * Math.sin(Ms) * DEG;
+      const Lm = ((218.3165 + 481267.8813 * t) % 360) * DEG;
+      const Mm = ((134.9634 + 477198.8676 * t) % 360) * DEG;
+      const lonM = Lm + 6.2886 * Math.sin(Mm) * DEG;
+
+      const rotZ = (L) => [Math.cos(L)*Math.cos(gmst) + Math.sin(L)*Math.cos(eps)*Math.sin(gmst), -Math.cos(L)*Math.sin(gmst) + Math.sin(L)*Math.cos(eps)*Math.cos(gmst), Math.sin(L)*Math.sin(eps)];
+      const sU = rotZ(Ls), mU = rotZ(lonM);
+      const phi = latDeg * DEG, lam = lonDeg * DEG;
+      const U = [Math.cos(phi)*Math.cos(lam), Math.cos(phi)*Math.sin(lam), Math.sin(phi)];
+      const E = [-Math.sin(lam), Math.cos(lam), 0];
+
+      const eastM = 3 * 0.0847 * 0.046 * (U[0]*sU[0]+U[1]*sU[1]+U[2]*sU[2]) * (E[0]*sU[0]+E[1]*sU[1]+E[2]*sU[2])
+                  + 3 * 0.0847 * 0.100 * (U[0]*mU[0]+U[1]*mU[1]+U[2]*mU[2]) * (E[0]*mU[0]+E[1]*mU[1]+E[2]*mU[2]);
+      const deltaLonDeg = eastM / ((Math.PI / 180) * 6378136.6 * Math.max(0.01, Math.cos(phi)));
+      return (deltaLonDeg / 15) * 3600;
+    }
+
+    let zonaSeleccionada = "";
+
+    function seleccionarZona(id, nom, lon, lat) {
+      if (zonaSeleccionada === id) {
+        zonaSeleccionada = "";
+        userLat = 25.68; userLon = -100.31; userNombre = "Monterrey";
       } else {
-        userLon = -(new Date().getTimezoneOffset() / 60) * 15;
+        zonaSeleccionada = id;
+        userLat = lat; userLon = lon; userNombre = `${id} • ${nom.split("/")[0].trim()}`;
       }
-    } catch (e) {}
+      renderizar();
+    }
 
-    document.getElementById("gpsBtn").addEventListener("click", () => {
+    function activarGPS() {
+      const btn = document.getElementById("btnGps");
       if (!navigator.geolocation) return;
-      const gBtn = document.getElementById("gpsBtn");
-      gBtn.textContent = "⏳ Ubicando...";
-      navigator.geolocation.getCurrentPosition(
-      
+      btn.textContent = "⏳...";
+      navigator.geolocation.getCurrentPosition(pos => {
+        zonaSeleccionada = "";
+        userLat = pos.coords.latitude;
+        userLon = pos.coords.longitude;
 
-        (pos) => {
-          userLat = pos.coords.latitude;
-          userLon = pos.coords.longitude;
-          lonSource = `GPS (${userLat.toFixed(2)}°, ${userLon.toFixed(2)}°)`;
-          gBtn.textContent = "✓ GPS activo";
-        },
+userAlt = pos.coords.altitude ?? 0;
 
-
-
-        () => { gBtn.textContent = "📍 GPS exacto"; },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    });
-
-    function getPerpetual365State(now) {
-      const anchorUTC = Date.UTC(2026, 0, 1, 0, 0, 0, 0);
-      const localAsUTC = Date.UTC(
-        now.getFullYear(), now.getMonth(), now.getDate(),
-        now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds()
-      );
-      const elapsedDaysExact = (localAsUTC - anchorUTC) / 86400000;
-      const totalDays = Math.floor(elapsedDaysExact);
-      const dayFraction = elapsedDaysExact - totalDays;
-      const year = 2026 + Math.floor(totalDays / 365);
-      const doy = (((totalDays % 365) + 365) % 365) + 1 + dayFraction;
-      return { year, doy };
+        userNombre = `GPS (${userLat.toFixed(1)}°, ${userLon.toFixed(1)}°)`;
+        btn.textContent = "✅ GPS";
+        renderizar();
+      }, () => { btn.textContent = "⚠️ GPS"; }, { enableHighAccuracy: true, timeout: 8000 });
     }
 
-    function formatFromDoy(doy, year, monthsArr) {
-      let rem = doy - 1;
-      let m = 0;
-      while (m < 11 && rem >= monthsArr[m].days) {
-        rem -= monthsArr[m].days;
-        m++;
+
+    function renderizar() {
+      const ms = Date.now();
+      const solar = getTrueSolarData(ms, userLat, userLon);
+      const tuh = getEstadoTUH(ms, solar.uES);
+
+      // 1. Fecha Perpetua: Ternario: Decada 2: Dia 3: Ciclo 107
+      document.getElementById("fechaPerpetua").textContent = getFechaPerpetua1919(ms);
+
+      // 2. Reloj TUH (Meridiano del Equinoccio de Otoño)
+      document.getElementById("relojTUH").textContent = fmtHMS(tuh.tuhES);
+      const lonTxt = Math.abs(tuh.smoothLon).toFixed(1) + "°" + (tuh.smoothLon >= 0 ? "E" : "W");
+      document.getElementById("meridianoTUH").textContent = `Meridiano Equinoccio: ${lonTxt}`;
+
+      // 3. Horario Solar Real Local
+      document.getElementById("lblSolarLocal").textContent = `🧭 Horario Solar Real • ${userNombre}`;
+      document.getElementById("relojSolar").textContent = fmtHMS(solar.localSolarSec);
+
+      let diffLocal = solar.localSolarSec - tuh.tuhES;
+      if (diffLocal > 43200) diffLocal -= 86400;
+      if (diffLocal < -43200) diffLocal += 86400;
+
+      const faseLocal = getFaseSolar5(solar.localSolarSec, solar.altDeg);
+      document.getElementById("infoSolarLocal").textContent =
+        `${fmtDelta(diffLocal)} • ${faseLocal.txt} (📐 ${solar.altDeg.toFixed(0)}°)`;
+
+      // 4. Tabla de Husos Topológicos sin parpadeo (solo reconstruye DOM si cambia el orden o selección)
+      const cont = document.getElementById("tablaHusos");
+      const zonasOrdenadas = ZONAS_TOPOLOGICAS.map(z => {
+        const zSol = getTrueSolarData(ms, z.lat, z.lon);
+        const faseObj = getFaseSolar5(zSol.localSolarSec, zSol.altDeg);
+        const ordenCiclo = (zSol.localSolarSec - 18 * 3600 + 86400) % 86400;
+        return { ...z, zSol, faseObj, ordenCiclo };
+      }).sort((a, b) => (a.faseObj.orden - b.faseObj.orden) || (a.ordenCiclo - b.ordenCiclo));
+
+      const ordenKey = zonasOrdenadas.map(z => z.id).join(",") + "|" + zonaSeleccionada;
+      if (window._ultimoOrdenKey !== ordenKey) {
+        window._ultimoOrdenKey = ordenKey;
+        cont.innerHTML = zonasOrdenadas.map(z => {
+          const zLon = (z.lon >= 0 ? "+" : "") + z.lon.toFixed(1) + "°";
+          const isAct = zonaSeleccionada === z.id ? " active" : "";
+          return `
+            <div id="card_${z.id}" class="zone-row${isAct}" onclick="seleccionarZona('${z.id}','${z.nom}',${z.lon},${z.lat})">
+              <div class="z-top">
+                <span><span class="z-code">${z.id}</span><strong>${z.nom}</strong></span>
+                <span style="color:#64748b;font-size:.68rem">${zLon}</span>
+              </div>
+              <div class="z-bot" id="val_${z.id}">--</div>
+            </div>`;
+        }).join("");
       }
-      return { day: rem + 1, month: monthsArr[m].name, year };
-    }
 
-    function getNoLeapSince1582(now) {
-      const epoch1582 = Date.UTC(1582, 9, 15);
-      const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      const elapsedDays = Math.floor((todayUTC - epoch1582) / 86400000);
-      let rem = elapsedDays - 77;
-      let year = 1583 + Math.floor(rem / 365);
-      let doy = (rem % 365) + 1;
-      return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
-    }
+      zonasOrdenadas.forEach(z => {
+        let dSec = z.zSol.localSolarSec - tuh.tuhES;
+        if (dSec > 43200) dSec -= 86400;
+        if (dSec < -43200) dSec += 86400;
 
-    function getNoLeapSinceNicaea325(now) {
-      const epoch325 = new Date(0);
-      epoch325.setUTCFullYear(325, 4, 20);
-      epoch325.setUTCHours(0, 0, 0, 0);
-      const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      const elapsedDays = Math.floor((todayUTC - epoch325.getTime()) / 86400000);
-      let rem = elapsedDays - 225;
-      let year = 326 + Math.floor(rem / 365);
-      let doy = (rem % 365) + 1;
-      return formatFromDoy(doy, year, uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL);
-    }
-    function getExactEquationOfTimeMinutes(now) {
-      const jd = (now.getTime() / 86400000) + 2440587.5;
-      const T = (jd - 2451545.0) / 36525.0;
-      const rad = Math.PI / 180;
-      const L0 = (280.46646 + T * (36000.76983 + 0.0003032 * T)) % 360;
-      const M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) % 360;
-      const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
-      const omega = 125.04 - 1934.136 * T;
-      const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - 0.001813 * T))) / 60) / 60;
-      const eps = eps0 + 0.00256 * Math.cos(omega * rad);
-      const y = Math.pow(Math.tan((eps / 2) * rad), 2);
-      const L0r = L0 * rad;
-      const Mr = M * rad;
-      const eotRad =
-        y * Math.sin(2 * L0r) -
-        2 * e * Math.sin(Mr) +
-        4 * e * y * Math.sin(Mr) * Math.cos(2 * L0r) -
-        0.5 * y * y * Math.sin(4 * L0r) -
-        1.25 * e * e * Math.sin(2 * Mr);
-      return (eotRad * 180 / Math.PI) * 4;
-    }
+        const absHrs = Math.abs(dSec) / 3600;
+        const dot = getSemaforoZona(z.zSol.localSolarSec, z.zSol.altDeg, absHrs);
+        const horaStr = fmtHMS(z.zSol.localSolarSec).slice(0, 5);
+        const col = absHrs <= 3 ? "#4ade80" : absHrs <= 7 ? "#fde68a" : "#f87171";
 
-    function updateSolarTrueClock(now, eotMinutes) {
-      const utcMinutes =
-        now.getUTCHours() * 60 +
-        now.getUTCMinutes() +
-        now.getUTCSeconds() / 60 +
-        now.getUTCMilliseconds() / 60000;
-      let solarTotalMin = (utcMinutes + userLon * 4 + eotMinutes) % 1440;
-      if (solarTotalMin < 0) solarTotalMin += 1440;
-      const sH = String(Math.floor(solarTotalMin / 60)).padStart(2, "0");
-      const sM = String(Math.floor(solarTotalMin % 60)).padStart(2, "0");
-      const sS = String(Math.floor((solarTotalMin * 60) % 60)).padStart(2, "0");
-      document.getElementById("solarTrueClock").textContent = `${sH}:${sM}:${sS}`;
-      const eotSign = eotMinutes >= 0 ? "+" : "";
-      document.getElementById("solarPosInfo").textContent =
-        `Longitud ${userLon.toFixed(2)}° (${lonSource}) · EoT real: ${eotSign}${eotMinutes.toFixed(1)} min`;
-    }
-
-
-    let userLat = 25.68;
-    let roosterAlarmActive = false;
-    let roosterRinging = false;
-    let wakeLock = null;
-
-    function playRoosterCrow() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const notes = [
-        { start: 0.00, dur: 0.14, f0: 520, f1: 740 },
-        { start: 0.18, dur: 0.14, f0: 580, f1: 820 },
-        { start: 0.36, dur: 0.16, f0: 640, f1: 880 },
-        { start: 0.56, dur: 0.95, f0: 940, f1: 680 }
-      ];
-      notes.forEach(n => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(n.f0, ctx.currentTime + n.start);
-        osc.frequency.exponentialRampToValueAtTime(n.f1, ctx.currentTime + n.start + n.dur);
-        gain.gain.setValueAtTime(0.001, ctx.currentTime + n.start);
-        gain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + n.start + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.start + n.dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + n.start);
-        osc.stop(ctx.currentTime + n.start + n.dur);
+        const valEl = document.getElementById("val_" + z.id);
+        if (valEl) {
+          valEl.innerHTML = `
+            <span style="color:${col};font-weight:700">${dot} ${horaStr} (${fmtDelta(dSec)})</span>
+            <span style="color:#cbd5e1">${z.faseObj.txt} (📐 ${z.zSol.altDeg.toFixed(0)}°)</span>`;
+        }
       });
     }
 
-    function getSolarEventLocalMinutes(now, latDeg, lonDeg, targetAltDeg, eotMinutes) {
-      const rad = Math.PI / 180;
-      const startOfYear = Date.UTC(now.getFullYear(), 0, 0);
-      const doy = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - startOfYear) / 86400000);
-      const decl = 23.44 * Math.sin(((360 / 365) * (doy - 81)) * rad);
-      const cosH =
-        (Math.sin(targetAltDeg * rad) - Math.sin(latDeg * rad) * Math.sin(decl * rad)) /
-        (Math.cos(latDeg * rad) * Math.cos(decl * rad));
-      if (cosH > 1 || cosH < -1) return null;
-      const hourAngleDeg = Math.acos(cosH) / rad;
-      const solarNoonUTCMin = 720 - 4 * lonDeg - eotMinutes;
-      const eventUTCMin = solarNoonUTCMin - hourAngleDeg * 4;
-      const tzOffsetMin = -now.getTimezoneOffset();
-      return (eventUTCMin + tzOffsetMin + 1440) % 1440;
-    }
-
-    document.getElementById("testRoosterBtn").addEventListener("click", () => {
-      playRoosterCrow();
-      document.getElementById("roosterWakeBanner").style.display = "block";
-    });
-
-    document.getElementById("stopRoosterBtn").addEventListener("click", () => {
-      roosterRinging = false;
-      document.getElementById("roosterWakeBanner").style.display = "none";
-    });
-
-    document.getElementById("toggleRoosterAlarm").addEventListener("click", async () => {
-      roosterAlarmActive = !roosterAlarmActive;
-      const btnAlarm = document.getElementById("toggleRoosterAlarm");
+    renderizar();
+    setInterval(renderizar, 1000);
 
 
+    // Puente limpio hacia el Kernel completo (Heliocéntrico) y Magneto 3D
+    (function montarPuenteEcosistema() {
+      const app = document.querySelector(".app");
+      if (!app) return;
 
+      const footer = document.createElement("div");
+      footer.style.cssText = "display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:2px";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      if (roosterAlarmActive) {
-        btnAlarm.textContent = "✓ Alarma del gallo activa (Mantener abierta)";
-        btnAlarm.style.background = "#10b981";
-        playRoosterCrow();
-        if ("wakeLock" in navigator) {
-          try { wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+      const btnShare = document.createElement("button");
+      btnShare.className = "gps-btn";
+      btnShare.style.cssText = "flex:1;padding:9px;border-radius:12px;background:#111827;border-color:#334155;color:#e2e8f0";
+      btnShare.textContent = "📋 Compartir Fecha";
+      btnShare.onclick = () => {
+        const f = document.getElementById("fechaPerpetua").textContent;
+        const t = document.getElementById("relojTUH").textContent;
+        const s = document.getElementById("relojSolar").textContent;
+        const txt = `☀️ ${f} • TUH: ${t} • Sol Real (${userNombre}): ${s}`;
+        if (navigator.share) navigator.share({ title: "Anno Perpetuo", text: txt }).catch(() => {});
+        else if (navigator.clipboard) {
+          navigator.clipboard.writeText(txt);
+          btnShare.textContent = "✅ Copiado";
+          setTimeout(() => btnShare.textContent = "📋 Compartir Fecha", 2000);
         }
-      } else {
-        btnAlarm.textContent = "⏰ Activar alarma del gallo";
-        btnAlarm.style.background = "#f59e0b";
-        if (wakeLock) { try { await wakeLock.release(); } catch (e) {} }
-      }
-    });
+      };
 
+      const linkKernel = document.createElement("a");
+      linkKernel.href = "https://kautrs." + "github.io/calendario-heliocentrico/";
+      linkKernel.target = "_blank";
+      linkKernel.style.cssText = "flex:1;text-align:center;text-decoration:none;padding:9px;border-radius:12px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#38bdf8;font-size:.74rem;font-weight:700";
+      linkKernel.textContent = "🌌 Kernel Heliocéntrico →";
 
+      footer.appendChild(btnShare);
+      footer.appendChild(linkKernel);
+      app.appendChild(footer);
+    })();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    function update() {
-      const now = new Date();
-      const state = getPerpetual365State(now);
-      const doy = state.doy;
-      const eotMinutes = getExactEquationOfTimeMinutes(now);
-      const elasticOffsetSec = Math.max(-90, Math.min(90, eotMinutes * 5.4));
-      const adjustedTime = new Date(now.getTime() + elasticOffsetSec * 1000);
-      const hh = String(adjustedTime.getHours()).padStart(2, "0");
-      const mm = String(adjustedTime.getMinutes()).padStart(2, "0");
-      const ss = String(adjustedTime.getSeconds()).padStart(2, "0");
-      document.getElementById("clockDisplay").textContent = `${hh}:${mm}:${ss}`;
-      const sign = elasticOffsetSec >= 0 ? "+" : "";
-      document.getElementById("elasticDelta").textContent =
-        `Segundos elásticos activos: ${sign}${elasticOffsetSec.toFixed(1)}s (límite ±1:30 min)`;
-      const monthsArr = uniform30Mode ? MONTHS_UNIFORM : MONTHS_CIVIL;
-      const current = formatFromDoy(Math.floor(doy), state.year, monthsArr);
-      document.getElementById("dateMain").textContent =
-        `${current.day} de ${current.month} de ${current.year}`;
-      const historic = getNoLeapSince1582(now);
-      document.getElementById("curiosityText").innerHTML =
-        `<span>Dato histórico:</span> Si el Papa Gregorio XIII hubiera quitado los bisiestos desde el día uno (15 oct 1582), hoy sería <strong>${historic.day} de ${historic.month} de ${historic.year}</strong>.`;
-      const nicaea = getNoLeapSinceNicaea325(now);
-      document.getElementById("nicaeaText").innerHTML =
-        `Si desde el Concilio de Nicea (20 de mayo de 325 d.C.) hubieran quitado los bisiestos <strong>sin compensación orbital (solo Fase 1)</strong>, hoy sería <strong>${nicaea.day} de ${nicaea.month} de ${nicaea.year}</strong>.<br><br>` +
-        `En cambio, si desde el año 325 hubieran usado el <strong>Modo Heliocéntrico / Horario Solar Real (v3.0)</strong>, hoy seguiría siendo exactamente <strong>2026</strong> —sin un solo 29 de febrero en 1,701 años y sin que el Papa tuviera que borrar 10 días en 1582.<br>` +
-        `<em style="color: #f59e0b; display: inline-block; margin-top: 8px;">"Quien controla el tiempo controla tu vida."</em>`;
-
-      updateSolarTrueClock(now, eotMinutes);
-
-      const targetAlt = Number(document.getElementById("roosterMode").value);
-      const eventMin = getSolarEventLocalMinutes(now, userLat, userLon, targetAlt, eotMinutes);
-      if (eventMin !== null) {
-        const eH = String(Math.floor(eventMin / 60)).padStart(2, "0");
-        const eM = String(Math.floor(eventMin % 60)).padStart(2, "0");
-        document.getElementById("roosterNextTime").textContent =
-          `Próximo canto en tu reloj civil: ${eH}:${eM} hrs (Sol a ${targetAlt}°)`;
-
-        const nowMin = now.getHours() * 60 + now.getMinutes();
-        if (roosterAlarmActive && !roosterRinging && nowMin === Math.floor(eventMin) && now.getSeconds() < 3) {
-          roosterRinging = true;
-          playRoosterCrow();
-          document.getElementById("roosterWakeBanner").style.display = "block";
-        }
-      }
-    }
-
-    const btn = document.getElementById("modeBtn");
-    btn.addEventListener("click", () => {
-      uniform30Mode = !uniform30Mode;
-      if (uniform30Mode) {
-        btn.classList.add("active");
-        btn.textContent = "✓ Febrero con 30 días (Activo)";
-        document.getElementById("dateSub").textContent =
-          "Enero (30), Febrero (30) y Agosto (30) · 365 días";
-        document.getElementById("pitchText").textContent =
-          "¿Te incomoda febrero? Mira qué bonito se ve si siempre tuviera 30 días como los demás. Sí funciona.";
-      } else {
-        btn.classList.remove("active");
-        btn.textContent = "Febrero con 30 días";
-        document.getElementById("dateSub").textContent =
-          "Año fijo de 365 días · Sin 29 de febrero";
-        document.getElementById("pitchText").textContent =
-          "Una variación suave de ±1:30 min es el precio mínimo por eliminar los saltos de fecha, los errores de software cada 4 años y las jornadas laborales sin paga en bisiestos.";
-      }
-      update();
-    });
-
-    document.getElementById("shareBtn").addEventListener("click", async () => {
-      const dateTxt = document.getElementById("dateMain").textContent;
-      const timeTxt = document.getElementById("clockDisplay").textContent;
-      const shareMsg = `Hoy es ${dateTxt} (${timeTxt}) en el Año Perpetuo de 365 días: sin años bisiestos ni saltos bruscos de reloj. Pruébalo aquí: https://github.io`;
-      if (navigator.share) {
-        try { await navigator.share({ title: "Anno Perpetuo 365", text: shareMsg }); } catch (e) {}
-      } else {
-        await navigator.clipboard.writeText(shareMsg);
-        const sBtn = document.getElementById("shareBtn");
-        sBtn.textContent = "✓ Copiado al portapapeles";
-        setTimeout(() => { sBtn.textContent = "📋 Compartir mi fecha sin bisiestos"; }, 2500);
-      }
-    });
-
-    function updateViabilityNotice() {
-      const maxDriftDays = Number(document.getElementById("tolSelect").value);
-      const annualDrift = 0.24219;
-      const validYears = Math.floor(maxDriftDays / annualDrift);
-      const limitYear = 2026 + validYears;
-      const msgEl = document.getElementById("viabilityMsg");
-      msgEl.innerHTML =
-        `Este sistema funciona viablemente hasta el año <strong>${limitYear}</strong> (margen de ${maxDriftDays} días). ` +
-        `Después de <strong>${limitYear}</strong>, cambiar al <strong>sistema astronómico definitivo (v3.0)</strong>.`;
-    }
-
-    document.getElementById("tolSelect").addEventListener("change", updateViabilityNotice);
-    updateViabilityNotice();
-    update();
-    setInterval(update, 250);
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
