@@ -4,7 +4,7 @@
 
 Funciona como la puerta de entrada ligera e intuitiva dentro de un ecosistema astronómico y geofísico unificado junto con **Calendario Heliocéntrico**, **Rooster** y **Magneto 1:1**.
 
-🌐 **Abrir aplicación en vivo:** [https://github.io](https://github.io)
+🌐 **Abrir aplicación en vivo:** [https://kautrs.github.io/anno-perpetuo/]
 
 ---
 
